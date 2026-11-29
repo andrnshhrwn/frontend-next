@@ -7,6 +7,7 @@ import {
   LoaderCircle,
   MapPin,
   RotateCcw,
+  Search,
 } from "lucide-react";
 
 import { SelectDropdown } from "@/components/ui";
@@ -31,6 +32,10 @@ interface Props {
     label: string;
     options: { value: string; label: string }[];
   };
+  search?: {
+    key: string;
+    placeholder?: string;
+  };
 }
 
 const labelClass = "mb-1 block text-[11px] font-semibold text-slate-600";
@@ -44,9 +49,14 @@ export default function LaporanFilterBar({
   onExport,
   exporting,
   extra,
+  search,
 }: Props) {
   const isGlobal = useIsGlobalScope();
+
   const [units, setUnits] = useState<UnitOption[]>([]);
+  const [searchInput, setSearchInput] = useState(
+    String(value[search?.key ?? "search"] ?? ""),
+  );
 
   useEffect(() => {
     if (!isGlobal) return;
@@ -57,21 +67,69 @@ export default function LaporanFilterBar({
       .catch(() => setUnits([]));
   }, [isGlobal]);
 
+  // Sinkronkan input pencarian ketika filter direset atau berubah dari parent.
+  useEffect(() => {
+    if (!search) return;
+
+    setSearchInput(String(value[search.key] ?? ""));
+  }, [search, value, search?.key]);
+
+  // Debounce pencarian agar tidak request ke API pada setiap karakter.
+  useEffect(() => {
+    if (!search) return;
+
+    const currentValue = String(value[search.key] ?? "");
+
+    if (searchInput.trim() === currentValue.trim()) return;
+
+    const timeout = setTimeout(() => {
+      onChange({
+        ...value,
+        [search.key]: searchInput.trim() || undefined,
+        page: 1,
+      });
+    }, 350);
+
+    return () => clearTimeout(timeout);
+  }, [searchInput, search, value, onChange]);
+
   const setField = (key: string, v: string | undefined) =>
     onChange({ ...value, [key]: v || undefined, page: 1 });
 
   const hasFilter = Boolean(
-    value.dari || value.sampai || value.id_unit || (extra && value[extra.key]),
+    value.dari ||
+    value.sampai ||
+    value.id_unit ||
+    (extra && value[extra.key]) ||
+    (search && value[search.key]),
   );
 
   const handleReset = () => {
+    setSearchInput("");
     onChange({ page: 1, limit: value.limit });
   };
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-3 sm:p-4 xl:flex-row xl:items-end">
-      {/* Field filter: 1 kolom (mobile) -> 2 kolom (sm) -> menyesuaikan lebar (lg+) */}
       <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+        {search && (
+          <div className="min-w-0">
+            <label className={labelClass}>Cari Pelanggan</label>
+
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder={search.placeholder ?? "Nama atau ID pelanggan..."}
+                className={`${dateInputClass} pl-9`}
+              />
+            </div>
+          </div>
+        )}
+
         <div className="min-w-0">
           <label className={labelClass}>Dari Tanggal</label>
           <input
@@ -134,7 +192,6 @@ export default function LaporanFilterBar({
         )}
       </div>
 
-      {/* Aksi: 2 tombol sama lebar (mobile) -> rata kanan (sm+) */}
       <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end xl:shrink-0">
         <button
           type="button"

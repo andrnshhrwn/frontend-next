@@ -155,6 +155,10 @@ export default function LaporanPenggantianPage() {
         onChange={setFilters}
         onExport={handleExport}
         exporting={exporting}
+        search={{
+          key: "search",
+          placeholder: "Cari ID pelanggan...",
+        }}
         extra={{
           key: "status_validasi",
           label: "Validasi",
