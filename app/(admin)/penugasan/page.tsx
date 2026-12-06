@@ -27,6 +27,7 @@ import { usePenugasanModals } from "@/hooks/modules/penugasan/usePenugasanModals
 import { ITEMS_PER_PAGE } from "@/utils/penugasan.utils";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import AppLoader from "@/components/ui/AppLoader";
+import { TicketInput } from "@/types/penugasan.types";
 
 export default function PenugasanPusatPage() {
   const { showToast } = useToast();
@@ -130,6 +131,13 @@ export default function PenugasanPusatPage() {
       setRefreshing(false);
     }
   };
+
+  const handleCreateAndFilter = async (payload: TicketInput) => {
+  await handleCreate(payload);
+
+  setStatusFilter("pending");
+  setCurrentPage(1);
+};
 
   /* ---------------------------------------------------------------- */
   /* Access control                                                    */
@@ -253,7 +261,7 @@ export default function PenugasanPusatPage() {
       {modals.showCreate && isAdminCabang && (
         <PenugasanCreateModal
           onClose={() => modals.setShowCreate(false)}
-          onCreate={handleCreate}
+          onCreate={handleCreateAndFilter}
           pelanggan={pelanggan}
           unitId={unitId}
         />

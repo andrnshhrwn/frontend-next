@@ -6,7 +6,9 @@ import type { TransitionEvent } from "react";
 import {
   AlertCircle,
   CheckCircle2,
+  ExternalLink,
   Loader2,
+  MapPin,
   ShieldCheck,
   XCircle,
 } from "lucide-react";
@@ -92,6 +94,10 @@ export default function ValidasiReviewModal({
     },
   ];
 
+  // =====================================================
+  // PHOTO PREVIEW
+  // =====================================================
+
   const transitionToView = (nextPreview: PreviewImage | null) => {
     if (isPreviewTransitioning || pendingView !== null) return;
 
@@ -139,6 +145,10 @@ export default function ValidasiReviewModal({
     onClose();
   };
 
+  // =====================================================
+  // APPROVAL
+  // =====================================================
+
   const handleApprove = async () => {
     if (!canValidate || !allChecked || processing) return;
 
@@ -150,6 +160,10 @@ export default function ValidasiReviewModal({
       setError(getErrorMessage(err));
     }
   };
+
+  // =====================================================
+  // REJECTION
+  // =====================================================
 
   const handleReject = async () => {
     if (!canValidate || processing) return;
@@ -181,6 +195,40 @@ export default function ValidasiReviewModal({
   };
 
   const pelanggan = item.penugasan.pelanggan;
+
+  // =====================================================
+  // GPS LOCATION - GOOGLE MAPS
+  // =====================================================
+
+  // Nilai GPS sudah dinormalisasi di validasiService.ts.
+  const latitude = item.latitude;
+  const longitude = item.longitude;
+  const accuracy = item.accuracy;
+  const lokasiDiambilPada = item.lokasi_diambil_pada;
+
+  const hasLocation =
+    typeof latitude === "number" &&
+    typeof longitude === "number" &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    latitude >= -90 &&
+    latitude <= 90 &&
+    longitude >= -180 &&
+    longitude <= 180;
+
+  // Google Maps Embed
+  const googleMapsEmbedUrl = hasLocation
+    ? `https://maps.google.com/maps?q=${latitude},${longitude}&z=18&output=embed`
+    : null;
+
+  // Google Maps URL untuk membuka peta di tab baru
+  const googleMapsUrl = hasLocation
+    ? `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`
+    : null;
+
+  // =====================================================
+  // RENDER
+  // =====================================================
 
   return (
     <BaseModal
@@ -307,6 +355,109 @@ export default function ValidasiReviewModal({
                 path={item.path_image_wm_baru}
                 onPreview={openPreview}
               />
+            </div>
+
+            {/* GPS LOCATION - GOOGLE MAPS */}
+            <div className="rounded-xl border border-slate-200 overflow-hidden">
+              <div className="flex items-center justify-between gap-3 p-3 bg-slate-50 border-b border-slate-200">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-pdam-primary" />
+
+                  <div>
+                    <p className="text-xs font-bold text-pdam-navy">
+                      Lokasi Pemasangan WM
+                    </p>
+
+                    <p className="text-[10px] text-slate-500">
+                      Titik GPS yang direkam oleh teknisi
+                    </p>
+                  </div>
+                </div>
+
+                {hasLocation && (
+                  <span className="badge badge-sm bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Lokasi tersedia
+                  </span>
+                )}
+              </div>
+
+              {hasLocation && googleMapsEmbedUrl && googleMapsUrl ? (
+                <div className="space-y-3 p-3">
+                  {/* GOOGLE MAPS IFRAME */}
+                  <div className="w-full h-70 rounded-lg overflow-hidden border border-slate-200">
+                    <iframe
+                      title="Peta lokasi pemasangan WM"
+                      src={googleMapsEmbedUrl}
+                      className="w-full h-full"
+                      loading="lazy"
+                      allowFullScreen
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
+
+                  {/* GPS INFORMATION */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div>
+                      <p className="text-[10px] text-slate-500">Latitude</p>
+
+                      <p className="text-xs font-semibold font-mono text-slate-700">
+                        {latitude.toFixed(7)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] text-slate-500">Longitude</p>
+
+                      <p className="text-xs font-semibold font-mono text-slate-700">
+                        {longitude.toFixed(7)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] text-slate-500">Akurasi GPS</p>
+
+                      <p className="text-xs font-semibold text-slate-700">
+                        {typeof accuracy === "number" &&
+                        Number.isFinite(accuracy)
+                          ? `±${accuracy.toFixed(1)} meter`
+                          : "-"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* GPS TIMESTAMP AND MAP LINK */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <p className="text-[10px] text-slate-500">
+                      {lokasiDiambilPada
+                        ? `Direkam: ${formatDate(lokasiDiambilPada)}`
+                        : "Waktu pengambilan tidak tersedia"}
+                    </p>
+
+                    <a
+                      href={googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-pdam-primary hover:underline"
+                    >
+                      Buka di Google Maps
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
+                  <MapPin className="w-8 h-8 text-slate-300 mb-2" />
+
+                  <p className="text-xs font-semibold text-slate-500">
+                    Lokasi GPS tidak tersedia
+                  </p>
+
+                  <p className="text-[10px] text-slate-400 mt-1 max-w-sm">
+                    Teknisi tidak merekam lokasi ketika menyelesaikan
+                    penggantian WM atau pengambilan GPS gagal.
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* WM COMPARISON */}

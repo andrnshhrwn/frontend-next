@@ -79,6 +79,12 @@ export interface ValidasiBap {
 
   tgl_penggantian: string | null;
 
+  // GPS lokasi penggantian WM
+  latitude: number | null;
+  longitude: number | null;
+  accuracy: number | null;
+  lokasi_diambil_pada: string | null;
+
   id_merk: string | null;
   merk: ValidasiMerkWm | null;
 
@@ -135,6 +141,39 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SUPABASE_STORAGE_BUCKET = "water_meter";
 
 // ======================================================
+// GPS NORMALIZATION
+// ======================================================
+
+type RawGpsValue = number | string | null | undefined;
+
+function normalizeGpsNumber(value: RawGpsValue): number | null {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  const parsed = Number(value);
+
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function normalizeValidasiBap(item: ValidasiBap): ValidasiBap {
+  const rawItem = item as ValidasiBap & {
+    latitude?: RawGpsValue;
+    longitude?: RawGpsValue;
+    accuracy?: RawGpsValue;
+    lokasi_diambil_pada?: string | null;
+  };
+
+  return {
+    ...item,
+    latitude: normalizeGpsNumber(rawItem.latitude),
+    longitude: normalizeGpsNumber(rawItem.longitude),
+    accuracy: normalizeGpsNumber(rawItem.accuracy),
+    lokasi_diambil_pada: rawItem.lokasi_diambil_pada ?? null,
+  };
+}
+
+// ======================================================
 // IMAGE URL HELPER
 // ======================================================
 
@@ -188,7 +227,10 @@ export const validasiService = {
       },
     );
 
-    return response.data;
+    return {
+      ...response.data,
+      data: response.data.data.map(normalizeValidasiBap),
+    };
   },
 
   async findById(id: string): Promise<ValidasiBap> {
@@ -196,7 +238,7 @@ export const validasiService = {
       `${BASE_ENDPOINT}/${encodeURIComponent(id)}`,
     );
 
-    return response.data;
+    return normalizeValidasiBap(response.data);
   },
 
   async setujui(id: string): Promise<ValidasiBap> {
@@ -205,7 +247,7 @@ export const validasiService = {
       {},
     );
 
-    return response.data;
+    return normalizeValidasiBap(response.data);
   },
 
   async tolak(id: string, payload: TolakBapPayload): Promise<ValidasiBap> {
@@ -214,6 +256,6 @@ export const validasiService = {
       payload,
     );
 
-    return response.data;
+    return normalizeValidasiBap(response.data);
   },
 };
