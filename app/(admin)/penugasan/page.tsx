@@ -27,7 +27,7 @@ import { usePenugasanModals } from "@/hooks/modules/penugasan/usePenugasanModals
 import { ITEMS_PER_PAGE } from "@/utils/penugasan.utils";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import AppLoader from "@/components/ui/AppLoader";
-import { TicketInput } from "@/types/penugasan.types";
+import { PenugasanUpdatePayload, TicketInput } from "@/types/penugasan.types";
 
 export default function PenugasanPusatPage() {
   const { showToast } = useToast();
@@ -133,11 +133,52 @@ export default function PenugasanPusatPage() {
   };
 
   const handleCreateAndFilter = async (payload: TicketInput) => {
-  await handleCreate(payload);
+    await handleCreate(payload);
 
-  setStatusFilter("pending");
-  setCurrentPage(1);
-};
+    modals.setShowCreate(false);
+
+    setStatusFilter("pending");
+    setCurrentPage(1);
+
+    showToast("Penugasan berhasil dibuat.", "success");
+  };
+
+  const handleUpdateAndClose = async (
+    id: string,
+    payload: PenugasanUpdatePayload,
+  ) => {
+    await handleUpdate(id, payload);
+
+    modals.setEditId(null);
+
+    showToast("Penugasan berhasil diperbarui.", "success");
+  };
+
+  const handleDeleteAndClose = async (id: string) => {
+    await handleDelete(id);
+
+    modals.setDeleteId(null);
+
+    showToast("Penugasan berhasil dihapus.", "success");
+  };
+
+  const handleCancelAndClose = async (ticketId: string) => {
+    await handleCancel(ticketId);
+
+    modals.setCancelId(null);
+
+    showToast("Penugasan berhasil dibatalkan.", "success");
+  };
+
+  const handleAssignAndClose = async (idTeknisi: string) => {
+    if (!assignTicket) return;
+
+    await handleAssign(assignTicket.id, idTeknisi);
+
+    modals.setAssignId(null);
+
+    showToast("Teknisi berhasil ditetapkan.", "success");
+  };
 
   /* ---------------------------------------------------------------- */
   /* Access control                                                    */
@@ -272,7 +313,7 @@ export default function PenugasanPusatPage() {
         <PenugasanAssignModal
           ticket={assignTicket}
           onClose={() => modals.setAssignId(null)}
-          onAssign={(idTeknisi) => handleAssign(assignTicket.id, idTeknisi)}
+          onAssign={handleAssignAndClose}
           teknisi={loadingTeknisi ? [] : teknisi}
         />
       )}
@@ -300,7 +341,7 @@ export default function PenugasanPusatPage() {
         <PenugasanCancelModal
           ticket={cancelTicket}
           onClose={() => modals.setCancelId(null)}
-          onConfirm={() => handleCancel(cancelTicket.id)}
+          onConfirm={() => handleCancelAndClose(cancelTicket.id)}
         />
       )}
 
@@ -309,7 +350,7 @@ export default function PenugasanPusatPage() {
         <PenugasanEditModal
           ticket={editTicket}
           onClose={() => modals.setEditId(null)}
-          onSave={handleUpdate}
+          onSave={handleUpdateAndClose}
         />
       )}
 
@@ -318,7 +359,7 @@ export default function PenugasanPusatPage() {
         <PenugasanDeleteModal
           ticket={deleteTicket}
           onClose={() => modals.setDeleteId(null)}
-          onDelete={handleDelete}
+          onDelete={handleDeleteAndClose}
         />
       )}
     </div>

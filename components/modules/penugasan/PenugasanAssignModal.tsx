@@ -37,7 +37,6 @@ export default function PenugasanAssignModal({
 
     try {
       await onAssign(chosen);
-      onClose();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Gagal menetapkan teknisi.",
@@ -51,14 +50,20 @@ export default function PenugasanAssignModal({
     <PenugasanModalShell
       title="Pilih Teknisi"
       subtitle={`${ticket.nomorSpk} • ${ticket.pelanggan} • ${ticket.cabang}`}
-      onClose={onClose}
+      onClose={submitting ? () => {} : onClose}
       footer={
         <>
-          <button onClick={onClose} className={btnGhost}>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className={btnGhost}
+          >
             Batal
           </button>
 
           <button
+            type="button"
             onClick={handleAssign}
             disabled={!chosen || submitting}
             className={btnPrimary}
@@ -89,6 +94,7 @@ export default function PenugasanAssignModal({
                   type="radio"
                   className="radio radio-xs radio-primary"
                   checked={chosen === item.id_user}
+                  disabled={submitting}
                   onChange={() => setChosen(item.id_user)}
                 />
 

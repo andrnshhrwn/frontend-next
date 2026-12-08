@@ -30,7 +30,6 @@ export default function PenugasanDeleteModal({
 
     try {
       await onDelete(ticket.id);
-      onClose();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Gagal menghapus penugasan.",
@@ -47,11 +46,17 @@ export default function PenugasanDeleteModal({
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose} disabled={submitting} className={btnGhost}>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className={btnGhost}
+          >
             Batal
           </button>
 
           <button
+            type="button"
             onClick={handleDelete}
             disabled={submitting}
             className="btn btn-sm bg-red-600 hover:bg-red-700 text-white border-0 normal-case font-semibold"

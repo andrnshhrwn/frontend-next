@@ -21,8 +21,6 @@ export function usePenugasanActions({
   const handleCreate = async (payload: TicketInput) => {
     await penugasanService.create(payload);
 
-    showToast("Penugasan berhasil dibuat.", "success");
-
     await loadData();
     setCurrentPage(1);
   };
@@ -31,35 +29,21 @@ export function usePenugasanActions({
     await penugasanService.assignTeknisi(ticketId, {
       id_teknisi: idTeknisi,
     });
-
-    showToast("Teknisi berhasil ditetapkan.", "success");
-
     await loadData();
   };
 
   const handleUpdate = async (id: string, payload: PenugasanUpdatePayload) => {
     await penugasanService.update(id, payload);
-
-    showToast("Penugasan berhasil diperbarui.", "success");
-
     await loadData();
   };
 
   const handleDelete = async (id: string) => {
     await penugasanService.delete(id);
-
-    showToast("Penugasan berhasil dihapus.", "success");
-
     await loadData();
   };
 
   const handleCancel = async (ticketId: string) => {
     await penugasanService.cancel(ticketId);
-
-    showToast("Penugasan berhasil dibatalkan.", "success");
-
-    setCancelId(null);
-
     await loadData();
   };
 

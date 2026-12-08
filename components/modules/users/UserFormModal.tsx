@@ -188,11 +188,7 @@ export default function UserFormModal({
 
     try {
       setLoading(true);
-
       await onSave(payload, !isEdit);
-
-      // Tutup modal setelah penyimpanan berhasil.
-      onClose();
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

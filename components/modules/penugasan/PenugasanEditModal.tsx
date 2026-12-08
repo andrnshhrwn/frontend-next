@@ -48,8 +48,6 @@ export default function PenugasanEditModal({
         alasan: alasan.trim(),
         tgl_penugasan: new Date(tanggal).toISOString(),
       });
-
-      onClose();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Gagal memperbarui penugasan.",
@@ -66,11 +64,17 @@ export default function PenugasanEditModal({
       onClose={onClose}
       footer={
         <>
-          <button onClick={onClose} className={btnGhost}>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className={btnGhost}
+          >
             Batal
           </button>
 
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={submitting}
             className={btnPrimary}
@@ -88,6 +92,7 @@ export default function PenugasanEditModal({
             type="datetime-local"
             value={tanggal}
             onChange={(event) => setTanggal(event.target.value)}
+            disabled={submitting}
             className="input input-bordered input-sm w-full text-xs border-slate-200"
           />
         </div>
@@ -100,6 +105,7 @@ export default function PenugasanEditModal({
             onChange={(event) => setAlasan(event.target.value)}
             rows={4}
             maxLength={255}
+            disabled={submitting}
             className="textarea textarea-bordered w-full text-xs border-slate-200"
             placeholder="Masukkan alasan penugasan..."
           />

@@ -30,7 +30,6 @@ export default function PenugasanCancelModal({
 
     try {
       await onConfirm();
-      onClose();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Gagal membatalkan penugasan.",
@@ -47,11 +46,17 @@ export default function PenugasanCancelModal({
       onClose={submitting ? () => {} : onClose}
       footer={
         <>
-          <button onClick={onClose} disabled={submitting} className={btnGhost}>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className={btnGhost}
+          >
             Kembali
           </button>
 
           <button
+            type="button"
             onClick={handleConfirm}
             disabled={submitting}
             className="btn btn-sm bg-red-600 hover:bg-red-700 text-white border-0 normal-case font-semibold"

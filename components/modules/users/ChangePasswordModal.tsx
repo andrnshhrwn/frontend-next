@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { AlertCircle, KeyRound, Loader2 } from "lucide-react";
 import { BaseModal } from "@/components/ui";
@@ -33,6 +35,8 @@ export default function ChangePasswordModal({
   };
 
   const handleSubmit = async () => {
+    if (loading) return;
+
     setError("");
 
     if (password.length < 8) {
@@ -52,8 +56,9 @@ export default function ChangePasswordModal({
 
     try {
       setLoading(true);
+
+      // Parent menangani penutupan modal dan toast.
       await onSave(password);
-      onClose();
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

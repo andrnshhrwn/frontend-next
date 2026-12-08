@@ -57,8 +57,6 @@ export default function PenugasanCreateModal({
         id_unit: unitId,
         alasan: alasan.trim(),
       });
-
-      onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal membuat penugasan.");
     } finally {

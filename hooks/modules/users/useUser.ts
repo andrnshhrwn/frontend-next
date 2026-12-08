@@ -53,16 +53,13 @@ function downloadCsv(filename: string, rows: string[][]) {
 export function useUser() {
   const { showToast } = useToast();
 
-  // Autentikasi dari Zustand.
   const user = useAuthStore((state) => state.user);
   const authStatus = useAuthStore((state) => state.status);
 
   const authLoading = authStatus === "idle" || authStatus === "checking";
-
   const isAuthenticated = authStatus === "authenticated";
 
   const isAdminPusat = isAuthenticated && user?.role === "admin_pusat";
-
   const isAdminCabang = isAuthenticated && user?.role === "admin_cabang";
 
   const [users, setUsers] = useState<User[]>([]);
@@ -81,7 +78,6 @@ export function useUser() {
   const [showCreate, setShowCreate] = useState(false);
   const [passwordUser, setPasswordUser] = useState<User | null>(null);
 
-  // Mencegah request lama menimpa data dari sesi terbaru.
   const requestIdRef = useRef(0);
 
   const clearData = useCallback(() => {
@@ -91,7 +87,6 @@ export function useUser() {
 
   const loadData = useCallback(
     async (isRefresh = false) => {
-      // Jangan mengambil data sebelum autentikasi selesai.
       if (authLoading) return;
 
       const requestId = ++requestIdRef.current;
@@ -163,30 +158,27 @@ export function useUser() {
     ],
   );
 
-  // Ambil data setelah autentikasi selesai diverifikasi.
   useEffect(() => {
     if (authLoading) return;
 
     void loadData();
   }, [authLoading, loadData]);
 
-  // Batalkan validitas request sebelumnya ketika identitas sesi berubah.
   useEffect(() => {
     return () => {
       requestIdRef.current += 1;
     };
   }, [user?.id_user, authStatus]);
 
-  // Filter pengguna.
   const filteredUsers = useMemo(
     () => filterUsers(users, roleFilter, unitFilter, search),
     [users, roleFilter, unitFilter, search],
   );
 
-  // Statistik berdasarkan role.
   const roleCounts = useMemo(() => countUserRoles(users), [users]);
 
   // Membuat atau memperbarui pengguna.
+  // Toast dan penutupan modal ditangani oleh DataUserPage.
   const handleSaveUser = async (payload: UserSavePayload, isNew: boolean) => {
     if (authLoading || !isAuthenticated) {
       throw new Error("Sesi pengguna tidak valid. Silakan login kembali.");
@@ -214,15 +206,11 @@ export function useUser() {
       } else {
         throw new Error("Kamu tidak memiliki akses untuk membuat pengguna.");
       }
-
-      showToast("Pengguna berhasil ditambahkan.", "success");
     } else if (editingUser && isAdminPusat) {
       await userService.update(
         editingUser.id_user,
         payload as UpdateUserPayload,
       );
-
-      showToast("Data pengguna berhasil diperbarui.", "success");
     } else {
       throw new Error("Kamu tidak memiliki akses untuk mengubah pengguna.");
     }
@@ -231,6 +219,7 @@ export function useUser() {
   };
 
   // Mengubah password pengguna lain.
+  // Toast dan penutupan modal ditangani oleh DataUserPage.
   const handleChangePassword = async (password: string) => {
     if (authLoading || !isAuthenticated || !isAdminPusat) {
       throw new Error(
@@ -241,10 +230,6 @@ export function useUser() {
     if (!passwordUser) return;
 
     await userService.update(passwordUser.id_user, { password });
-
-    showToast(`Password ${passwordUser.fullname} berhasil diubah.`, "success");
-
-    setPasswordUser(null);
   };
 
   // Ekspor data pengguna ke CSV.

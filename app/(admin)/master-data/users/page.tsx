@@ -8,9 +8,13 @@ import UserSecurityPolicy from "@/components/modules/users/UserSecurityPolicy";
 import UserStats from "@/components/modules/users/UserStats";
 import UserTable from "@/components/modules/users/UserTable";
 import { useUser } from "@/hooks/modules/users/useUser";
+import { useToast } from "@/components/ui";
 import { AlertCircle } from "lucide-react";
+import type { UserSavePayload } from "@/types/user.types";
 
 export default function DataUserPage() {
+  const { showToast } = useToast();
+
   const {
     users,
     units,
@@ -44,6 +48,34 @@ export default function DataUserPage() {
   } = useUser();
 
   const canCreateUser = isAdminPusat || isAdminCabang;
+
+  // Simpan pengguna, tutup modal, lalu tampilkan toast.
+  const handleSaveUserAndClose = async (
+    payload: UserSavePayload,
+    isNew: boolean,
+  ) => {
+    await handleSaveUser(payload, isNew);
+
+    if (isNew) {
+      setShowCreate(false);
+      showToast("Pengguna berhasil ditambahkan.", "success");
+    } else {
+      setEditingUser(null);
+      showToast("Data pengguna berhasil diperbarui.", "success");
+    }
+  };
+
+  // Ubah password, tutup modal, lalu tampilkan toast.
+  const handleChangePasswordAndClose = async (password: string) => {
+    if (!passwordUser) return;
+
+    const fullname = passwordUser.fullname;
+
+    await handleChangePassword(password);
+
+    setPasswordUser(null);
+    showToast(`Password ${fullname} berhasil diubah.`, "success");
+  };
 
   return (
     <div className="space-y-6">
@@ -114,7 +146,7 @@ export default function DataUserPage() {
           editing={null}
           units={units}
           onClose={() => setShowCreate(false)}
-          onSave={handleSaveUser}
+          onSave={handleSaveUserAndClose}
         />
       )}
 
@@ -124,7 +156,7 @@ export default function DataUserPage() {
           editing={editingUser}
           units={units}
           onClose={() => setEditingUser(null)}
-          onSave={handleSaveUser}
+          onSave={handleSaveUserAndClose}
         />
       )}
 
@@ -132,7 +164,7 @@ export default function DataUserPage() {
         <ChangePasswordModal
           user={passwordUser}
           onClose={() => setPasswordUser(null)}
-          onSave={handleChangePassword}
+          onSave={handleChangePasswordAndClose}
         />
       )}
     </div>
